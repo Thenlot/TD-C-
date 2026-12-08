@@ -1,6 +1,8 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
+
 
 class Sensor {
     private:
@@ -28,22 +30,16 @@ class Sensor {
         void setID(const std::string& id) { sensorID = id; }
         std::string getID() const { return sensorID; }
 
-        void setModel(const std::string& newmodel) { model = newmodel; }
+        void setModel(const std::string& m) { model = m; }
         std::string getModel() const { return model; }
 
-        void setLocation(const std::string& newlocation) {
-            location = newlocation;
-        }
+        void setLocation(const std::string& l) { location = l; }
         std::string getLocation() const { return location; }
 
-        void setInstallationYear(int year) {
-            installationYear = year;
-        }
+        void setInstallationYear(int year) { installationYear = year; }
         int getInstallationYear() const { return installationYear; }
 
-        void setSamplingRateHz(double rate) {
-            samplingRateHz = rate;
-        }
+        void setSamplingRateHz(double rate) { samplingRateHz = rate; }
         double getSamplingRateHz() const { return samplingRateHz; }
 
         void setPowerDraw(double p) { powerDrawMw = p; }
@@ -82,80 +78,141 @@ class Sensor {
         }
 };
 
+
 class TemperatureSensor : public Sensor {
     private:
         int measurementRange;
 
     public:
-        TemperatureSensor(std::string id, std::string model, std::string location, int year, double rate, double power, bool outOfOrder, int range): Sensor(id, model, location, year, rate, power, outOfOrder),measurementRange(range) {}
+        TemperatureSensor(std::string id, std::string model,
+                        std::string location, int year,
+                        double rate, double power,
+                        bool outOfOrder, int range)
+                        : Sensor(id, model, location, year, rate, power, outOfOrder),
+                        measurementRange(range) {}
 
-        std::string getType() const override {return "TemperatureSensor";}
+        std::string getType() const override {
+            return "TemperatureSensor";
+        }
 
-        void printInfo() const override {Sensor::printInfo();}
+        void printInfo() const override {
+            Sensor::printInfo();
+            std::cout << "Measurement range: "
+                    << measurementRange << " degrees" << std::endl;
+        }
 };
 
 
-class HumiditySensor: public Sensor{
+class HumiditySensor : public Sensor {
     private:
-    int accuracyPercent;
-
-    private:
-
-    
-    std::string getType() const override {return "HumiditySensor";}
-
-    void printInfo() const override {Sensor::printInfo();}
-
-};
-
-
-class WindSensor: public Sensor{
-    private:
-    int accuracyPercent;
-
-    private:
-
-    
-    std::string getType() const override {return "WindSensor";}
-
-    void printInfo() const override {Sensor::printInfo();}
-
-};
-
-
-class WeatherStation{
-    private:
-    std::string name;
-    static int MAX_SENSORS;
-    std::vector<Sensor*> sensors;
+        int accuracyPercent;
 
     public:
+        HumiditySensor(std::string id, std::string model,
+                    std::string location, int year,
+                    double rate, double power,
+                    bool outOfOrder, int accuracy)
+                    : Sensor(id, model, location, year, rate, power, outOfOrder),
+                    accuracyPercent(accuracy) {}
 
-    WeatherStation(std::string name, int maxSensor, std::vector<Sensor*> sensors)
-
-    void listSensors(){
-        for(Sensor* sensor : sensors){
-            std::cout << sensor.getID() << std::endl
+        std::string getType() const override {
+            return "HumiditySensor";
         }
-    }
 
-    void addSensor(Sensor s){
-        for(Sensor* sensor : sensors){
-            if(sensor == s){
-                break;
+        void printInfo() const override {
+            Sensor::printInfo();
+            std::cout << "Accuracy: " << accuracyPercent
+                    << "%" << std::endl;
+        }
+};
+
+
+class WindSensor : public Sensor {
+    private:
+        int accuracyPercent;
+
+    public:
+        WindSensor(std::string id, std::string model,
+                std::string location, int year,
+                double rate, double power,
+                bool outOfOrder, int accuracy)
+            : Sensor(id, model, location, year, rate, power, outOfOrder),
+            accuracyPercent(accuracy) {}
+
+        std::string getType() const override {
+            return "WindSensor";
+        }
+
+        void printInfo() const override {
+            Sensor::printInfo();
+            std::cout << "Accuracy: " << accuracyPercent
+                    << "%" << std::endl;
+        }
+};
+
+
+class WeatherStation {
+    private:
+        std::string name;
+        int MAX_SENSORS;
+        std::vector<Sensor*> sensors;
+
+    public:
+        WeatherStation(std::string name, int maxSensor)
+            : name(name), MAX_SENSORS(maxSensor) {}
+
+        void listSensors() const {
+
+            for (Sensor* sensor : sensors) {
+                if (sensor != nullptr) {
+                    sensor->printInfo();
+                }
             }
         }
-        sensors.emplace_back(s)
-    }
-}
+
+        bool addSensor(Sensor* s) {
+            if (s == nullptr) {
+                return false;
+            }
+
+            if (sensors.size() >= MAX_SENSORS) {
+                std::cout << "Maximum number of sensors reached!"
+                        << std::endl;
+                return false;
+            }
+
+            for (Sensor* sensor : sensors) {
+                if (sensor->getID() == s->getID()) {
+                    std::cout << "Sensor already exists!"
+                            << std::endl;
+                    return false;
+                }
+            }
+
+            sensors.push_back(s);
+            return true;
+
+        }
+
+        int getSensorCount() const {
+            return sensors.size();
+        }
+
+        
+};
 
 
 
 int main() {
-    TemperatureSensor s("snr-001", "ultrason", "Paris", 2005, 100, 5, false, 150);
-    TemperatureSensor s("snr-001", "ultrason", "Paris", 2005, 100, 5, false, 150);
-    WeatherStation A = WeatherStation()
+    HumiditySensor s2("snr-002", "HumidityPro", "Lyon",2020, 50, 3, false, 95);
 
-    s.printInfo();
+    WindSensor s1("snr-003", "WindMaster", "Marseille",2022, 80, 4, false, 98);
+
+    WeatherStation A("Weather Station Paris", 5);
+
+    A.addSensor(&s1);
+    A.addSensor(&s2);
+
+    A.listSensors();
 
 }
