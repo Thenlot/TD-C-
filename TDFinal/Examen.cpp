@@ -202,6 +202,22 @@ class WeatherStation {
 };
 
 
+class KNN {
+    protected:
+    int k;
+
+    public:
+    KNN():k(0){}
+    KNN(int k):k(k){}
+
+    int getK() const{
+        return k;        
+    }
+
+    std::vector<int> findNearestNeighbours(std::vector<Sensor*>& trainData, Sensor* target);
+};
+
+
 
 int main() {
     HumiditySensor s2("snr-002", "HumidityPro", "Lyon",2020, 50, 3, false, 95);
